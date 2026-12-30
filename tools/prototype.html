@@ -56,7 +56,7 @@ button,textarea{font:inherit;color:inherit}button{cursor:pointer}
     <small>Anonymous: no name or email. Your progress is saved in this browser, so you can take a break.</small>
     <details class="priv"><summary>Privacy note</summary>
       <p><strong>In this prototype:</strong> nothing is sent to us. Your answers stay in this browser.</p>
-      <p><strong>In the live test, we will collect:</strong> your answers about the community and the ingredients, which side of the cards came first, how you found the test, how long the test and each card took, whether the answers look rushed or all the same, and any feedback you choose to write. We use them to research what makes people feel they belong. The VALE team reads the feedback, so please don’t name anyone.</p>
+      <p><strong>In the live test, we will collect:</strong> your answers about the community and the ingredients, how you found the test, how long the test and each card took, whether the answers look rushed or all the same, and any feedback you choose to write. We use them to research what makes people feel they belong. The VALE team reads the feedback, so please don’t name anyone.</p>
       <p><strong>A random code:</strong> the live test will create one in your browser and attach it to your answers. If you answer about more than one community, it shows us that the answers come from the same person, but not who you are.</p>
       <p><strong>What we won’t collect:</strong> your name, your email or what you call your community.</p>
       <p><strong>How long we will keep it:</strong> we plan to keep your answers indefinitely, for research.</p>
@@ -105,6 +105,8 @@ fieldset{border:0;padding:0;margin-top:30px}legend{font-weight:500;font-size:18p
 .slip h2{font-size:clamp(26px,5vw,36px);text-transform:none}.slip p{font-size:16px;max-width:44ch;margin-inline:auto;text-wrap:balance}
 .about .slip,.sort .slip{min-height:190px}.slip .side{font:700 17px/1.2 var(--d);justify-self:center;overflow-wrap:anywhere;background:var(--orange);color:var(--ink);border-radius:18px;padding:7px 18px}
 .slip.gone{background:var(--bg);color:var(--txt);outline-color:var(--orange)}.slip.gone .side{background:var(--pink);color:var(--onpink)}
+/* The skip practice has its own colour, so it's clear when the real cards begin */
+.slip.goat{background:#0E6B70;color:#fff;outline-color:#8FD9D4}
 .flip{perspective:1100px}.flip .slip{animation:none}.flip .slip.turn{animation:turn .42s ease-out}@keyframes turn{from{transform:rotateY(-95deg)}}
 .flip .slip.new{animation:in .22s ease-out}
 .ask{margin-top:14px}.ask legend{margin-bottom:8px;overflow-wrap:anywhere}.said{min-height:44px;display:flex;align-items:center;gap:4px;font-size:15px;color:var(--muted)}
@@ -157,6 +159,37 @@ textarea{width:100%;min-height:140px;margin-top:20px;background:var(--bg2);borde
 .inglist ul{list-style:none;padding:8px 22px 22px}.inglist li{padding:12px 0;border-bottom:1px solid var(--line)}.inglist li:last-child{border:0}.inglist b{display:block;font-weight:500;font-size:17px}.inglist span{font-size:15px;color:var(--muted)}
 </style>
 <dialog class="inglist" id="inglist" aria-labelledby="inghead"><header><h2 id="inghead">The ingredients</h2><form method="dialog"><button class="btn">Close</button></form></header><ul id="ingitems"></ul></dialog>
+<style>
+/* Computer screens: the first page and the question pages fit without scrolling. Sizes follow the height of the window */
+@media(min-width:900px){
+.top{padding:10px 0}
+.hero{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(8px,2vh,32px) 40px;padding-block:clamp(2px,1.4vh,40px) clamp(8px,1.6vh,40px)}
+.hero h1{font-size:clamp(44px,9vh,76px)}
+.hero p{max-width:60ch;margin-top:clamp(7px,1.5vh,20px);font-size:clamp(15px,2.2vh,18px);line-height:1.45}
+.len{margin-top:clamp(10px,1.9vh,28px)}.len button{padding:clamp(8px,1.4vh,14px) 20px;font-size:14px;line-height:1.4}
+.hero .btn{margin:clamp(10px,1.7vh,24px) 8px 0 0;min-height:40px;padding:8px 20px;font-size:15px}
+.hero small{margin-top:clamp(8px,1.5vh,18px);max-width:none;line-height:1.45}
+.priv{margin-top:0;max-width:70ch}.priv summary{padding:5px 0}
+.hero svg{max-height:calc(100vh - 230px)}
+.eu{grid-column:1;justify-self:start}.eu img{width:190px}
+.hero .disc{grid-column:2;align-self:center;font-size:12px;line-height:1.4}
+.step{padding-block:clamp(4px,1.6vh,32px) clamp(8px,2vh,64px)}.step.about,.step.sort{padding-bottom:8px}
+.about{max-width:800px}.about h2{font-size:clamp(28px,4.8vh,38px)}.about>p{margin-top:5px;line-height:1.45}.about .bar{margin-bottom:clamp(8px,1.6vh,18px)}
+.nm{margin-top:clamp(8px,1.5vh,16px);gap:4px 16px}.nm input{min-height:40px;padding:6px 12px}
+.qs{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;grid-auto-flow:dense}.qs fieldset{grid-column:1/-1;margin-top:clamp(9px,1.7vh,20px)}
+/* The two yes-or-no style questions share a row */
+.qs fieldset:has(#volunteers-0),.qs fieldset:has(#first-0){grid-column:auto}
+.qs legend{margin-bottom:5px;line-height:1.4}.qs legend .mute{display:inline;margin-left:6px}.qs .opts{gap:7px}.qs .opt{min-height:36px;padding:5px 13px;font-size:15px}
+.other{display:inline-block;margin:7px 10px 0 0}#kind-other{display:inline-block;width:300px;margin-top:6px;min-height:34px;padding:4px 12px}
+.about .fwd{margin-top:0;padding:2px 0}
+.about .slip{min-height:clamp(130px,22vh,190px);margin:8px 0 10px}.about .ask{margin-top:8px}.about .keys{margin-top:0;min-height:36px}
+}
+@media(min-width:900px) and (max-height:680px){
+.top{padding:5px 0}.hero{gap:6px 40px}.hero .btn{min-height:38px}
+.about .bar{margin-bottom:7px}.about h2{font-size:27px}.about>p{margin-top:3px}.nm{margin-top:6px;gap:2px 16px}.nm input{min-height:36px}
+.qs fieldset{margin-top:8px}.qs legend{margin-bottom:3px}.qs .opts{gap:6px}.qs .opt{min-height:34px;padding:4px 12px}
+}
+</style>
 </main>
 <dialog id="keep" aria-labelledby="keep-h"></dialog>
 <script>
@@ -171,7 +204,7 @@ const ING=[
 ["i6a", "Shared effort", "We worked hard on something together", 3, 6, 2, 3, "Shared effort or hardship"],
 ["i6b", "Shared hardship", "We went through a difficult time together", 3, 6, 2, 3, "Shared effort or hardship"],
 ["i7", "Informal time together", "Unplanned moments like coffee breaks, corridor chats and sitting around afterwards", 6, 7, 0, 3],
-["i8", "A recurring ritual", "Something we did again and again in the same way, like a yearly event or a closing song", 4, 8, 0, 4],
+["i8", "A recurring ritual", "Something we did again and again in the same way, like a repeating event or a closing song", 4, 8, 0, 4],
 ["i9", "Inside jokes and shared language", "Words, nicknames or jokes that only the group understood", 1, 7, 0, 2],
 ["i10", "Food or drink together", "Sharing a meal, a coffee or a snack", 3, 7, 0, 4],
 ["i11", "Welcoming to newcomers", "Someone welcomed me, introduced me or made room for me", 7, 7, 1, 3],
@@ -203,7 +236,7 @@ const WITHOUT={
   i6a:'We never really worked hard on something together',
   i6b:'We never went through a difficult time together',
   i7:'There were no unplanned moments, like coffee breaks, corridor chats or sitting around afterwards',
-  i8:'There was nothing we did again and again in the same way, like a yearly event or a closing song',
+  i8:'There was nothing we did again and again in the same way, like a repeating event or a closing song',
   i9:'There were no words, nicknames or jokes that were just ours',
   i10:'We never shared a meal, a coffee or a snack',
   i11:'I didn’t feel welcomed: no one introduced me or made room for me',
@@ -237,7 +270,7 @@ const NOW={
  i5:['I have a specific job or responsibility in the group','I have no specific job or responsibility in the group'],
  i6a:['We work hard on something together','We never really work hard on something together'],
  i7:['Unplanned moments like coffee breaks, corridor chats and sitting around afterwards','There are no unplanned moments, like coffee breaks, corridor chats or sitting around afterwards'],
- i8:['Something we do again and again in the same way, like a yearly event or a closing song','There’s nothing we do again and again in the same way, like a yearly event or a closing song'],
+ i8:['Something we do again and again in the same way, like a repeating event or a closing song','There’s nothing we do again and again in the same way, like a repeating event or a closing song'],
  i9:['Words, nicknames or jokes that only the group understands','There are no words, nicknames or jokes that are just ours'],
  i10:['Sharing a meal, a coffee or a snack','We never share a meal, a coffee or a snack'],
  i12:['I can be myself or make mistakes without fear','I’m afraid to be myself or make mistakes'],
@@ -299,8 +332,8 @@ const ANCHOR=['i12','i7','i17','i9','i19'];
 const mix=l=>l.map(i=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const esc=s=>s.trim().replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 // name: what they call their community. runs: earlier finished communities, kept for comparing
-// first: which side of every card comes first. Half of the people start with the missing side, to check whether the order colours the answers
-const fresh=(first=Math.random()<.5?'there':'gone')=>({v:3,first,name:'',runs:[],page:'intro',len:31,side:first,tside:first,ms:0,cms:0,t:{},about:{},order:mix(ING.map(i=>i[0])),ans:{},n:0,trial:{},top:[],fb:{},keys:false});
+// first: which side of every card comes first. Everyone starts with "when it's there"; only older saved tests can start with the missing side
+const fresh=(first='there')=>({v:3,first,name:'',runs:[],page:'intro',len:31,side:first,tside:first,ms:0,cms:0,t:{},about:{},order:mix(ING.map(i=>i[0])),ans:{},n:0,trial:{},top:[],fb:{},keys:false});
 let S=fresh();
 const $=i=>document.getElementById(i),step=$('step'),res=$('res');
 const second=()=>S.first==='there'?'gone':'there';
@@ -316,7 +349,7 @@ const chips=(key,ids,max=3)=>`<div class="opts">${ids.map(id=>`<button class="op
 const QS={get there(){return past()?['When it was there',THERE_PAST]:['When it’s there',THERE]},get gone(){return past()?['When it was missing',GONE_PAST]:['When it’s missing',GONE]}};
 // One card, two sides. The first answer turns it over.
 const card=(name,desc,a,side,where,tag)=>{const [t,o]=QS[side],said=QS[S.first][1].find(x=>x[0]===(a[S.first]==='granted'?'none':a[S.first])),how=side===S.first?'How':'And how';
- return `<div class="flip"><div class="slip ${side} ${motion}" aria-live="polite"><span class="side">${t}${esc(S.name)?(side==='there'?' in ':' from ')+esc(S.name):''}</span><${tag} ${tag==='h2'?'tabindex="-1"':''}>${name}</${tag}><p>${desc}</p></div></div>
+ return `<div class="flip"><div class="slip ${side} ${motion}${where==='nope'?' goat':''}" aria-live="polite"><span class="side">${t}${esc(S.name)?(side==='there'?' in ':' from ')+esc(S.name):''}</span><${tag} ${tag==='h2'?'tabindex="-1"':''}>${name}</${tag}><p>${desc}</p></div></div>
   <fieldset class="ask"><legend>${how} ${past()?'did':'do'} you feel when it${past()?' was':'’s'} ${side==='there'?'there'+(esc(S.name)?' in '+esc(S.name):'')+'?':'missing'+(esc(S.name)?' from '+esc(S.name):'')+'?'}</legend><div class="four">${o.map(([k,l],i)=>`<button class="opt" id="${side}-${k}" data-${where}="${side}" data-v="${k}" aria-pressed="${a[side]===k||(k==='none'&&a[side]==='granted')}">${S.keys?`<kbd aria-hidden="true">${i+1}</kbd>`:''}${l}</button>`).join('')}</div></fieldset>
   <div class="said">${side!==S.first&&said?`${QS[S.first][0]}: ${said[1]}. <button class="plain" data-turn>Change</button>`:''}</div>`};
 const keyhint=skip=>S.keys?`<p class="keyhint">Press 1 to 4 to answer, ${skip?'X to skip, ':''}→ or Enter to continue, and ← to go back.</p>`:'';
@@ -387,7 +420,7 @@ const WHEN={
  i6a:'you work hard on something together',
  i6b:'you go through a difficult time together',
  i7:'there are unplanned moments, like coffee breaks, corridor chats and sitting around afterwards',
- i8:'you do something again and again in the same way, like a yearly event or a closing song',
+ i8:'you do something again and again in the same way, like a repeating event or a closing song',
  i9:'there are words, nicknames or jokes that only the group understands',
  i10:'you share a meal, a coffee or a snack',
  i11:'someone welcomes you, introduces you or makes room for you',
@@ -435,7 +468,7 @@ const askKeep=()=>{const all=[...S.runs,S];
  $('keep').showModal()};
 // Start a new test next to community k, with the same cards. held: everything from before, so Back can restore it until the new test is finished
 const another=k=>{const {runs,held,...r}=S,all=[...runs,r],kept=all[k];
- S={...fresh(S.first),len:kept.len,page:'about',order:[...mix(kept.order.slice(0,kept.len)),...kept.order.slice(kept.len)],fb:S.fb,keys:S.keys,runs:[kept],...(runs.length?{held:all}:{})};draw(true)};
+ S={...fresh(),len:kept.len,page:'about',order:[...mix(kept.order.slice(0,kept.len)),...kept.order.slice(kept.len)],fb:S.fb,keys:S.keys,runs:[kept],...(runs.length?{held:all}:{})};draw(true)};
 // The recipe for the one community in S. onlyType: just the kind of engager, for the combined view
 function single(onlyType){
  // Quote the answers in the same tense as the cards
@@ -583,7 +616,7 @@ document.addEventListener('click',async e=>{
   S.view=d.view;draw();$(b.id)?.focus({preventScroll:true});
   const now=sec&&secs().find(x=>x.dataset.sec===sec.dataset.sec);if(now)scrollBy(0,now.getBoundingClientRect().top-Math.max(was,80))}
  else if(d.cmp){S.cmp=+d.cmp;draw();$(b.id)?.focus({preventScroll:true})}
- else if(d.go==='-1'&&S.page==='about'&&S.runs.length&&!Object.keys(S.ans).length){const p=[...(S.held||S.runs)],r=p.pop();S={...fresh(S.first),...r,runs:p};draw(true)}
+ else if(d.go==='-1'&&S.page==='about'&&S.runs.length&&!Object.keys(S.ans).length){const p=[...(S.held||S.runs)],r=p.pop();S={...fresh(),...r,runs:p};draw(true)}
  else if(d.go==='-1'&&S.page==='practice'&&S.tside!==S.first){S.tside=S.first;turn();draw();step.querySelector('.four button')?.focus({preventScroll:true})}
  else if(d.go){if(S.page==='check'&&d.go==='-1'&&S.about.volunteers==='No'){delete S.about.volunteers;delete S.about.setting;delete S.about.often}go(+d.go)}
  else if(d.about){const v=[...ABOUT,...CHECK].find(a=>a[0]===d.about)[2][+d.v];S.about[d.about]=v;draw();$(b.id)?.focus()}
