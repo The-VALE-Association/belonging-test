@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {IDS,ABOUT} from '../lib/fields.js';import {batchLabel,checkTest} from '../lib/check.js';
 import {POST as save} from '../api/save.js';import {POST as feedback} from '../api/feedback.js';import {GET as averages} from '../api/averages.js';
-import {tabs,props,slack,srv} from './fake-sheet.js';
+import {ctx,triggers,tabs,props,slack,srv} from './fake-sheet.js';
 test.after(()=>srv.close());
 const req=(b,ip='1.2.3.4',origin='https://t.eu')=>new Request('https://t.eu/api/save',{method:'POST',headers:{origin,host:'t.eu','x-real-ip':ip},body:JSON.stringify(b)});
 const T=(o={},pick=i=>({there:['love','like','none','off'][i%4],gone:['hurts','cope','nocare'][i%3]}))=>{const order=(o.len===15?IDS.slice(0,15):IDS),answers={},times={};order.forEach((id,i)=>{answers[id]=pick(i);times[id+'/there']=4000;times[id+'/gone']=2000});
@@ -33,3 +33,8 @@ test('health names the problem without showing the key',async()=>{const {GET}=aw
  process.env.SHEET_KEY='secret-wrong';let h=await ask();assert.equal(h.problem,'wrong-key');assert.ok(!JSON.stringify(h).includes('secret'));process.env.SHEET_KEY=k;
  delete process.env.SHEET_TEST;assert.equal((await ask()).problem,'bad-url');process.env.SHEET_TEST='1';
  process.env.SHEET_URL='';assert.equal((await ask()).problem,'no-url');process.env.SHEET_URL=u});
+test('tidyUp removes codes and typed text after two years only',()=>{assert.equal(triggers.length,1);
+ const A=tabs.Answers.d,h=A[0],c=k=>h.indexOf(k),F=tabs.Feedback.d,n=A.length;A[1][0]=new Date(Date.now()-740*864e5);A[1][c('kind_other')]='Choir';A[2][0]=new Date(Date.now()-700*864e5);const keep=[...A[2]],was=[...A[1]];
+ F[1][0]=new Date(Date.now()-740*864e5);ctx.tidyUp();
+ for(const k of['person_code','batch','kind_other'])assert.equal(A[1][c(k)],'');assert.match(A[1][c('test_id')],/^old-/);assert.equal(A[1][c('i1_there')],was[c('i1_there')]);assert.deepEqual([...A[2]],keep);assert.equal(F[1][4],'');assert.equal(F[1][2],'Yes');assert.equal(A.length,n);
+ const id=A[1][c('test_id')];ctx.tidyUp();assert.equal(A[1][c('test_id')],id)});

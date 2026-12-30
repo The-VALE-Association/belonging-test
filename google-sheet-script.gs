@@ -8,9 +8,14 @@
  *    "Anyone" can only reach this script, and it ignores everyone who doesn't have the key. The Sheet stays private.
  * 4. The web app address goes into Vercel as SHEET_URL. The key goes in as SHEET_KEY.
  *    Find the key under Project Settings > Script properties. Don't put it in chats or emails.
+ *
+ * Pasting in a newer version of this script: save, run "setUp" again, then Deploy > Manage deployments > pencil > Version: New version > Deploy.
+ * The link and the key stay the same, and no answers are touched.
  */
 const MIN_TESTS = 30;   // fewer than this, and visitors are compared with the workshop groups instead
 const MAX_BATCH = 40;   // more tests than this from one connection in a day are left out of the averages, unless you write "yes" in the "use" column
+
+const KEEP_MONTHS = 24;  // after this, tidyUp removes what could link answers to a person. The privacy note on the site promises this
 
 const NAMES = {
   i1: 'Shared purpose', i2: 'Being missed', i3: 'Being seen or recognised publicly', i4: 'Being known by name', i5: 'A role or task of my own',
@@ -36,6 +41,7 @@ const GUIDE = [
   ['batch', 'The same label means the same connection on the same day (UTC). Could be a workshop, a school or a bot.'],
   ['batch_size', 'How many tests have that label.'],
   ['checks', 'Signs of careless answers: "very fast", "same answers on nearly every card", "skipped more than half".'],
+  ['received_at', 'When the test was sent, or last updated. Two years later, the codes, the connection label and typed text are removed automatically.'],
   ['first_side', 'Which side of every card was shown first.'],
   ['belong', 'How much they feel they belong, from 0 (not at all) to 10 (completely).'],
   ['first_time', 'First time taking the test about this community. "No" is left out of the averages.'],
@@ -49,12 +55,41 @@ function setUp() {
   const book = SpreadsheetApp.getActiveSpreadsheet();
   tab_(book, 'Answers', HEAD);
   tab_(book, 'Feedback', FEEDBACK);
-  if (!book.getSheetByName('Guide')) {
-    const rows = [['column', 'meaning']].concat(GUIDE, IDS.map(i => [i, NAMES[i]]));
-    book.insertSheet('Guide').getRange(1, 1, rows.length, 2).setValues(rows);
-  }
+  const rows = [['column', 'meaning']].concat(GUIDE, IDS.map(i => [i, NAMES[i]]));
+  (book.getSheetByName('Guide') || book.insertSheet('Guide')).getRange(1, 1, rows.length, 2).setValues(rows);
   const p = PropertiesService.getScriptProperties();
   if (!p.getProperty('KEY')) p.setProperty('KEY', Utilities.getUuid() + Utilities.getUuid());
+  // Tidy up once a week, early on Monday
+  if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'tidyUp')) {
+    ScriptApp.newTrigger('tidyUp').timeBased().everyWeeks(1).onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(4).create();
+  }
+}
+
+// Two years after a test or feedback was sent: removes the random codes, the connection label and typed text. Card answers stay
+function tidyUp() {
+  const limit = new Date();
+  limit.setMonth(limit.getMonth() - KEEP_MONTHS);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    [['Answers', ['person_code', 'batch', 'kind_other']], ['Feedback', ['comments']]].forEach(([name, clear]) => {
+      const s = sheet_(name), n = s.getLastRow() - 1;
+      if (n < 1) return;
+      const head = heads_(s), when = s.getRange(2, head.indexOf('received_at') + 1, n, 1).getValues();
+      const old = r => when[r][0] && new Date(when[r][0]) < limit;
+      const each = (h, change) => {
+        const c = head.indexOf(h) + 1;
+        if (!c) return;
+        const cells = s.getRange(2, c, n, 1), v = cells.getValues();
+        if (!v.some((x, r) => old(r) && x[0] !== change(x[0]))) return;
+        cells.setValues(v.map((x, r) => [old(r) ? change(x[0]) : x[0]]));
+      };
+      clear.forEach(h => each(h, () => ''));
+      // The browser may still know the test's code, so it gets a new one here
+      each('test_id', x => String(x).indexOf('old-') === 0 ? x : 'old-' + Utilities.getUuid());
+    });
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
 }
 
 function tab_(book, name, head) {

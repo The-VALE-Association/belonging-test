@@ -10,7 +10,8 @@ class Sheet{constructor(){this.d=[];this.rows=5;this.cols=26}
   setValue(v){this.setValues([[v]])}}}}
 const tabs={},props={};
 const book={getSheetByName:n=>tabs[n]||null,insertSheet:n=>{const s=new Sheet();s.rows=n==='Guide'?1000:5;return tabs[n]=s}};
-const ctx=vm.createContext({SpreadsheetApp:{getActiveSpreadsheet:()=>book,flush(){}},PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k],setProperty:(k,v)=>props[k]=v})},Utilities:{getUuid:()=>crypto.randomUUID()},
+const triggers=[];const chain=n=>new Proxy({},{get:(_,k)=>k==='create'?()=>triggers.push({getHandlerFunction:()=>n}):()=>chain(n)});
+const ctx=vm.createContext({ScriptApp:{WeekDay:{MONDAY:1},getProjectTriggers:()=>triggers,newTrigger:chain},SpreadsheetApp:{getActiveSpreadsheet:()=>book,flush(){}},PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k],setProperty:(k,v)=>props[k]=v})},Utilities:{getUuid:()=>crypto.randomUUID()},
  LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},ContentService:{MimeType:{JSON:1},createTextOutput:t=>({setMimeType:()=>t})}});
 vm.runInContext(readFileSync(new URL('../google-sheet-script.gs',import.meta.url),'utf8'),ctx);
 ctx.setUp();ctx.setUp();
@@ -20,4 +21,4 @@ const srv=http.createServer((q,s)=>{let b='';q.on('data',x=>b+=x).on('end',()=>{
  srv.last=ctx.doPost({postData:{contents:b}});s.writeHead(302,{location:'/out'}).end()})}); // Google answers with a redirect
 await new Promise(r=>srv.listen(0,r));const base='http://127.0.0.1:'+srv.address().port;
 process.env.SHEET_TEST='1';process.env.SHEET_URL=base+'/x';process.env.SHEET_KEY=props.KEY;process.env.SLACK_WEBHOOK_URL=base+'/slack';
-export {tabs,props,slack,srv};
+export {ctx,triggers,tabs,props,slack,srv};
