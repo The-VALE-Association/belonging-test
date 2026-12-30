@@ -19,5 +19,5 @@ const srv=http.createServer((q,s)=>{let b='';q.on('data',x=>b+=x).on('end',()=>{
  if(q.url==='/out')return s.end(srv.last);
  srv.last=ctx.doPost({postData:{contents:b}});s.writeHead(302,{location:'/out'}).end()})}); // Google answers with a redirect
 await new Promise(r=>srv.listen(0,r));const base='http://127.0.0.1:'+srv.address().port;
-process.env.SHEET_URL=base+'/x';process.env.SHEET_KEY=props.KEY;process.env.SLACK_WEBHOOK_URL=base+'/slack';
+process.env.SHEET_TEST='1';process.env.SHEET_URL=base+'/x';process.env.SHEET_KEY=props.KEY;process.env.SLACK_WEBHOOK_URL=base+'/slack';
 export {tabs,props,slack,srv};

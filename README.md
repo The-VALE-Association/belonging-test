@@ -15,6 +15,8 @@ The VALE's online test about what makes people feel they belong in volunteer com
 
 This repo is public. Never put answers, keys or webhook addresses in it.
 
+If something doesn't save, open `/api/health` on the site. It says what to fix.
+
 ## Testing
 `npm test` checks the saving. `node test/dev-server.js` runs the site on your computer with a stand-in Sheet.
 

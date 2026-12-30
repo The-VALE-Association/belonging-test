@@ -27,3 +27,9 @@ test('averages wait for 30, leave out big batches, repeats, marked and "no"',asy
  tabs.Answers.d[1][1]='no';assert.equal((await (await averages()).json()).tests,base-1)});
 test('feedback goes to the Sheet and Slack',async()=>{const f=await feedback(req({test:crypto.randomUUID(),clear:'Yes',comments:'<!channel> hi'}));assert.equal(f.status,200);assert.equal(tabs.Feedback.getLastRow(),2);assert.match(slack[0],/&lt;!channel&gt;/);
  assert.equal((await feedback(req({test:crypto.randomUUID()}))).status,400)});
+test('health names the problem without showing the key',async()=>{const {GET}=await import('../api/health.js'),ask=async()=>(await (await GET()).json());
+ assert.equal((await ask()).ok,true);const k=process.env.SHEET_KEY,u=process.env.SHEET_URL;
+ process.env.SHEET_KEY=' '+k+'\n';assert.equal((await ask()).ok,true);
+ process.env.SHEET_KEY='secret-wrong';let h=await ask();assert.equal(h.problem,'wrong-key');assert.ok(!JSON.stringify(h).includes('secret'));process.env.SHEET_KEY=k;
+ delete process.env.SHEET_TEST;assert.equal((await ask()).problem,'bad-url');process.env.SHEET_TEST='1';
+ process.env.SHEET_URL='';assert.equal((await ask()).problem,'no-url');process.env.SHEET_URL=u});
